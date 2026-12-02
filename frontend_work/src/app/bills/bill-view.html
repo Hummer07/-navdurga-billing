@@ -1,0 +1,80 @@
+@if (bill(); as b) {
+  <div class="toolbar no-print">
+    <a routerLink="/bills" class="btn secondary small">← Bills</a>
+    <span class="grow"></span>
+    <a class="btn secondary small" [href]="whatsappLink()" target="_blank" rel="noopener">WhatsApp</a>
+    <button type="button" class="btn small" (click)="print()">Print / PDF</button>
+    @if (b.status === 'ACTIVE') {
+      <button type="button" class="btn danger small" (click)="cancel()">Cancel bill</button>
+    }
+  </div>
+
+  @if (b.status === 'CANCELLED') {
+    <div class="error no-print cancelled-note">This bill is cancelled. Its stock has been returned.</div>
+  }
+
+  <section class="memo card" [class.is-cancelled]="b.status === 'CANCELLED'">
+    <div class="memo-head">
+      <h1>NAVDURGA VASTRALAYA</h1>
+      <div class="addr">Fatehpur, Gaya, Bihar</div>
+      <div class="title">CASH MEMO / CUSTOMER BILL</div>
+    </div>
+
+    <div class="meta">
+      <div><b>Bill No.:</b> {{ b.billNo }}</div>
+      <div><b>Date:</b> {{ b.date | date: 'dd-MM-yyyy' }}</div>
+      <div><b>Customer Name:</b> {{ b.customerName || '—' }}</div>
+      <div><b>Mobile No.:</b> {{ b.mobile || '—' }}</div>
+      <div><b>Address:</b> {{ b.address || '—' }}</div>
+      <div><b>Payment Mode:</b> {{ b.paymentMode }}</div>
+    </div>
+
+    <table class="items">
+      <thead>
+        <tr>
+          <th class="c">S. No.</th>
+          <th>Category</th>
+          <th>Item / Design / Description</th>
+          <th class="r">Qty.</th>
+          <th class="r">Rate (₹)</th>
+          <th class="r">Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (it of b.items; track $index; let i = $index) {
+          <tr>
+            <td class="c">{{ i + 1 }}</td>
+            <td>{{ it.category }}</td>
+            <td>{{ it.description }}</td>
+            <td class="r">{{ it.qty }}</td>
+            <td class="r">{{ it.rate.toFixed(2) }}</td>
+            <td class="r">{{ it.amount.toFixed(2) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="totals">
+      <div class="words">
+        <b>Amount in words:</b>
+        <div class="words-val">{{ words() }}</div>
+      </div>
+      <div class="sums">
+        <div class="sum-row"><span>Subtotal (₹)</span><strong>{{ b.subtotal.toFixed(2) }}</strong></div>
+        <div class="sum-row"><span>Discount (₹)</span><strong>{{ b.discount.toFixed(2) }}</strong></div>
+        <div class="sum-row grand"><span>Grand Total (₹)</span><strong>{{ b.grandTotal.toFixed(2) }}</strong></div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span class="thanks">Thank you for shopping with us!</span>
+      <span>Customer Signature: ______________</span>
+    </div>
+    <p class="policy">Goods once sold will be exchanged only as per shop policy. Please retain this bill.</p>
+  </section>
+} @else {
+  <div class="card">
+    <p>Bill not found.</p>
+    <a routerLink="/bills" class="btn secondary small">← Bills</a>
+  </div>
+}

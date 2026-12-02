@@ -1,0 +1,134 @@
+<div class="head">
+  <h2>Stock</h2>
+  <div class="tabs">
+    <button type="button" [class.on]="tab() === 'products'" (click)="tab.set('products')">Products</button>
+    <button type="button" [class.on]="tab() === 'history'" (click)="tab.set('history')">History</button>
+  </div>
+</div>
+
+@if (tab() === 'products') {
+  <div class="stats">
+    <div class="card stat">
+      <span class="muted">Products</span>
+      <strong>{{ store.products().length }}</strong>
+    </div>
+    <div class="card stat" [class.alert]="lowCount() > 0">
+      <span class="muted">Low / out of stock</span>
+      <strong>{{ lowCount() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Stock value (at rate)</span>
+      <strong>₹{{ stockValue().toFixed(0) }}</strong>
+    </div>
+  </div>
+
+  <details class="card add">
+    <summary>+ Add new product</summary>
+    <div class="form">
+      <label class="f wide">
+        <span>Product name</span>
+        <input [value]="newName()" (input)="newName.set(val($event))" placeholder="e.g. Banarasi Silk Saree" />
+      </label>
+      <label class="f">
+        <span>Category</span>
+        <div class="with-btn">
+          <select (change)="newCategory.set(val($event))">
+            <option value="" [selected]="!newCategory()">Select</option>
+            @for (c of store.categories(); track c) {
+              <option [value]="c" [selected]="newCategory() === c">{{ c }}</option>
+            }
+          </select>
+          <button type="button" class="btn secondary small" (click)="newCategoryPrompt()">+ New</button>
+        </div>
+      </label>
+      <label class="f">
+        <span>Rate (₹)</span>
+        <input type="number" inputmode="decimal" min="0" [value]="newRate()" (input)="newRate.set(val($event))" />
+      </label>
+      <label class="f">
+        <span>Opening stock</span>
+        <input type="number" inputmode="decimal" min="0" [value]="newStock()" (input)="newStock.set(val($event))" />
+      </label>
+      <label class="f">
+        <span>Low-stock alert at</span>
+        <input type="number" inputmode="decimal" min="0" [value]="newMin()" (input)="newMin.set(val($event))" />
+      </label>
+    </div>
+    @if (formError()) {
+      <div class="error">{{ formError() }}</div>
+    }
+    <button type="button" class="btn" (click)="addProduct()">Add product</button>
+  </details>
+
+  <div class="filters card">
+    <select (change)="filterCat.set(val($event))" aria-label="Filter by category">
+      <option value="" [selected]="!filterCat()">All categories</option>
+      @for (c of store.categories(); track c) {
+        <option [value]="c" [selected]="filterCat() === c">{{ c }}</option>
+      }
+    </select>
+    <label class="check">
+      <input type="checkbox" [checked]="onlyLow()" (change)="onlyLow.set(!onlyLow())" />
+      Low stock only
+    </label>
+  </div>
+
+  @if (visible().length === 0) {
+    <div class="card empty">No products to show.</div>
+  } @else {
+    <div class="list">
+      @for (p of visible(); track p.id) {
+        <div class="card prod" [class.low]="isLow(p)">
+          <div class="p-top">
+            <div>
+              <strong>{{ p.name }}</strong>
+              <div class="muted small">{{ p.category }} · ₹{{ p.rate }}</div>
+            </div>
+            <div class="p-stock">
+              <span class="qty">{{ p.stock }}</span>
+              @if (p.stock <= 0) {
+                <span class="chip bad">Out</span>
+              } @else if (isLow(p)) {
+                <span class="chip warn">Low</span>
+              } @else {
+                <span class="chip ok">OK</span>
+              }
+            </div>
+          </div>
+          <div class="p-actions">
+            <input
+              type="number"
+              inputmode="decimal"
+              min="0"
+              placeholder="Qty received"
+              [value]="addQty()[p.id] ?? ''"
+              (input)="setAddQty(p.id, val($event))"
+            />
+            <button type="button" class="btn small" (click)="addStock(p)">+ Add stock</button>
+            <button type="button" class="btn secondary small" (click)="correct(p)">Correct count</button>
+            <button type="button" class="btn secondary small" (click)="changeRate(p)">Change rate</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+} @else {
+  @if (history().length === 0) {
+    <div class="card empty">No stock movements yet.</div>
+  } @else {
+    <div class="card hist">
+      @for (m of history(); track m.id) {
+        <div class="h-row">
+          <div>
+            <strong>{{ m.productName }}</strong>
+            <div class="muted small">
+              {{ label(m.type) }}@if (m.refBillNo) { · {{ m.refBillNo }} }
+              · {{ m.createdAt | date: 'dd MMM, h:mm a' }}
+            </div>
+          </div>
+          <span class="delta" [class.neg]="m.qtyChange < 0">{{ m.qtyChange > 0 ? '+' : '' }}{{ m.qtyChange }}</span>
+        </div>
+      }
+    </div>
+  }
+}

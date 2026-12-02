@@ -1,0 +1,55 @@
+<div class="head">
+  <h2>Bills</h2>
+  <a routerLink="/new" class="btn small">+ New Bill</a>
+</div>
+
+<div class="filters card">
+  <input
+    type="search"
+    placeholder="Search by bill no., name or mobile"
+    [value]="query()"
+    (input)="query.set(val($event)); search()"
+  />
+  <input type="date" [value]="dateFilter()" (input)="dateFilter.set(val($event)); search()" aria-label="Filter by date" />
+  @if (query() || dateFilter()) {
+    <button type="button" class="btn secondary small" (click)="query.set(''); dateFilter.set(''); search()">Reset</button>
+  }
+</div>
+
+<div class="summary muted">
+  {{ filtered().length }} bill(s) · Sales total <strong>₹{{ total().toFixed(2) }}</strong>
+  <span class="note">(cancelled bills excluded)</span>
+</div>
+
+@if (filtered().length === 0) {
+  <div class="card empty">
+    @if (store.bills().length === 0) {
+      No bills yet. Create the first one from <a routerLink="/new">New Bill</a>.
+    } @else {
+      No bills match your search.
+    }
+  </div>
+} @else {
+  <div class="list">
+    @for (b of filtered(); track b.id) {
+      <a class="bill card" [routerLink]="['/bills', b.id]" [class.cancelled]="b.status === 'CANCELLED'">
+        <div class="top">
+          <strong>{{ b.billNo }}</strong>
+          <span class="muted">{{ b.date | date: 'dd MMM yyyy' }}</span>
+        </div>
+        <div class="mid">
+          <span>{{ b.customerName || 'Walk-in customer' }}</span>
+          @if (b.mobile) {
+            <span class="muted">{{ b.mobile }}</span>
+          }
+        </div>
+        <div class="bottom">
+          <span class="chip" [class.ok]="b.status === 'ACTIVE'" [class.bad]="b.status === 'CANCELLED'">
+            {{ b.status === 'ACTIVE' ? b.paymentMode : 'Cancelled' }}
+          </span>
+          <strong class="amt">₹{{ b.grandTotal.toFixed(2) }}</strong>
+        </div>
+      </a>
+    }
+  </div>
+}

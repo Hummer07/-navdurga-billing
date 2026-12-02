@@ -1,0 +1,89 @@
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: var(--maroon);
+  color: #fff;
+}
+
+.brand {
+  padding: 14px 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.nav a {
+  padding: 16px 14px;
+  color: #f3d5dd;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.nav a.active {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 12px 96px;
+}
+
+/* On phones the navigation moves to a bottom bar so it is reachable with a thumb. */
+@media (max-width: 640px) {
+  .topbar {
+    justify-content: center;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    justify-content: space-around;
+    gap: 0;
+    background: #fff;
+    border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .nav a {
+    flex: 1;
+    padding: 14px 0;
+    text-align: center;
+    color: var(--muted);
+    border-bottom: 0;
+    border-top: 3px solid transparent;
+  }
+
+  .nav a.active {
+    color: var(--maroon);
+    border-top-color: var(--maroon);
+  }
+}
+
+@media print {
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+}

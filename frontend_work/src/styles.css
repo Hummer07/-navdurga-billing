@@ -1,0 +1,166 @@
+:root {
+  --maroon: #8e1b3d;
+  --maroon-dark: #6f1530;
+  --maroon-tint: #fbeef1;
+  --stripe: #f6f1f2;
+  --line: #d9cfd2;
+  --text: #2a2024;
+  --muted: #7a6d72;
+  --ok: #1f7a4d;
+  --warn: #b26a00;
+  --danger: #b3261e;
+  --radius: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  background: #f3eeef;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+input,
+select,
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--maroon);
+  outline-offset: -1px;
+  border-color: var(--maroon);
+}
+
+input[type='number'] {
+  text-align: right;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--maroon);
+  border-radius: 6px;
+  background: var(--maroon);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: var(--maroon-dark);
+}
+
+.btn.secondary {
+  background: #fff;
+  color: var(--maroon);
+}
+
+.btn.secondary:hover {
+  background: var(--maroon-tint);
+}
+
+.btn.danger {
+  background: #fff;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.btn.danger:hover {
+  background: #fdecea;
+}
+
+.btn.small {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chip.ok {
+  background: #e3f4ea;
+  color: var(--ok);
+}
+
+.chip.warn {
+  background: #fff2da;
+  color: var(--warn);
+}
+
+.chip.bad {
+  background: #fdecea;
+  color: var(--danger);
+}
+
+.error {
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  background: #fdecea;
+  color: var(--danger);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

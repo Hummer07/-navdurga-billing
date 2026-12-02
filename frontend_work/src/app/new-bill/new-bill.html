@@ -1,0 +1,183 @@
+<section class="memo card">
+  <div class="memo-head">
+    <h1>NAVDURGA VASTRALAYA</h1>
+    <div class="addr">Fatehpur, Gaya, Bihar</div>
+    <div class="title">CASH MEMO / CUSTOMER BILL</div>
+  </div>
+
+  <div class="meta">
+    <label class="f">
+      <span>Bill No. (assigned on save)</span>
+      <input [value]="billNo()" readonly />
+    </label>
+    <label class="f">
+      <span>Date</span>
+      <input type="date" [value]="date()" (input)="date.set(val($event))" />
+    </label>
+    <label class="f">
+      <span>Customer Name</span>
+      <input [value]="customerName()" (input)="customerName.set(val($event))" autocomplete="off" />
+    </label>
+    <label class="f">
+      <span>Mobile No.</span>
+      <input
+        type="tel"
+        inputmode="numeric"
+        maxlength="10"
+        [value]="mobile()"
+        (input)="mobile.set(val($event))"
+        autocomplete="off"
+      />
+    </label>
+    <label class="f wide">
+      <span>Address</span>
+      <input [value]="address()" (input)="address.set(val($event))" autocomplete="off" />
+    </label>
+    <label class="f">
+      <span>Payment Mode</span>
+      <select (change)="paymentMode.set(val($event))">
+        @for (m of paymentModes; track m) {
+          <option [value]="m" [selected]="paymentMode() === m">{{ m }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  <div class="items">
+    <div class="items-head">
+      <span>S. No.</span>
+      <span>Category</span>
+      <span>Item / Design / Description</span>
+      <span>Qty.</span>
+      <span>Rate (₹)</span>
+      <span>Amount (₹)</span>
+      <span></span>
+    </div>
+
+    @for (row of rows(); track $index; let i = $index) {
+      <div class="item-row" [class.over]="isOver(row)">
+        <span class="sno">{{ i + 1 }}</span>
+
+        <div class="cell cat">
+          <span class="cell-label">Category</span>
+          <select (change)="onCategory(i, val($event))">
+            <option value="" [selected]="!row.category">Select</option>
+            @for (c of store.categories(); track c) {
+              <option [value]="c" [selected]="row.category === c">{{ c }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="cell desc">
+          <span class="cell-label">Item / Design</span>
+          @if (row.category) {
+            <select (change)="onProduct(i, val($event))">
+              <option value="" [selected]="!row.productId && !row.custom">Select item</option>
+              @for (p of productsFor(row.category); track p.id) {
+                <option [value]="p.id" [selected]="row.productId === p.id" [disabled]="p.stock <= 0">
+                  {{ p.name }} ({{ p.stock > 0 ? 'stock ' + p.stock : 'out of stock' }})
+                </option>
+              }
+              <option value="__custom__" [selected]="row.custom">Other / custom item…</option>
+            </select>
+          } @else {
+            <select disabled>
+              <option>Select category first</option>
+            </select>
+          }
+          @if (row.custom) {
+            <input
+              class="custom-desc"
+              placeholder="Describe the item"
+              [value]="row.description"
+              (input)="onDesc(i, val($event))"
+            />
+          }
+          @if (isOver(row)) {
+            <span class="over-msg">Only {{ stockOf(row) }} in stock</span>
+          }
+        </div>
+
+        <div class="cell qty">
+          <span class="cell-label">Qty.</span>
+          <input
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="1"
+            [value]="row.qty ?? ''"
+            (input)="onQty(i, val($event))"
+          />
+        </div>
+
+        <div class="cell rate">
+          <span class="cell-label">Rate (₹)</span>
+          <input
+            type="number"
+            inputmode="decimal"
+            min="0"
+            step="any"
+            [value]="row.rate ?? ''"
+            (input)="onRate(i, val($event))"
+          />
+        </div>
+
+        <div class="cell amt">
+          <span class="cell-label">Amount (₹)</span>
+          <span class="amt-val">{{ amount(row) ? amount(row).toFixed(2) : '' }}</span>
+        </div>
+
+        <button type="button" class="rm" (click)="removeRow(i)" aria-label="Remove row">×</button>
+      </div>
+    }
+
+    <div class="row-actions no-print">
+      <button type="button" class="btn secondary small" (click)="addRow()" [disabled]="rows().length >= maxRows">
+        + Add row
+      </button>
+    </div>
+  </div>
+
+  <div class="totals">
+    <div class="words">
+      <span class="lbl">Amount in words:</span>
+      <span class="words-val">{{ words() || '—' }}</span>
+    </div>
+    <div class="sums">
+      <div class="sum-row">
+        <span>Subtotal (₹)</span>
+        <strong>{{ subtotal().toFixed(2) }}</strong>
+      </div>
+      <div class="sum-row">
+        <span>Discount (₹)</span>
+        <input
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="any"
+          [value]="discount() ?? ''"
+          (input)="onDiscount(val($event))"
+        />
+      </div>
+      <div class="sum-row grand">
+        <span>Grand Total (₹)</span>
+        <strong>{{ grandTotal().toFixed(2) }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="thanks">Thank you for shopping with us!</span>
+    <span class="sign">Customer Signature: ______________</span>
+  </div>
+  <p class="policy">Goods once sold will be exchanged only as per shop policy. Please retain this bill.</p>
+</section>
+
+@if (error()) {
+  <div class="error err-box">{{ error() }}</div>
+}
+
+<div class="actions">
+  <button type="button" class="btn secondary" (click)="clear()">Clear</button>
+  <button type="button" class="btn" (click)="save()">Save Bill</button>
+</div>
