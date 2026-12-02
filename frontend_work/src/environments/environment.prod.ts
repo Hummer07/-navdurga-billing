@@ -1,4 +1,8 @@
+
 export const environment = {
   production: true,
-  apiBaseUrl: '/api',
+  apiBaseUrl: 'https://navdurga-api-izod.onrender.com/api',
 };
+//FOR PROD
+
+
